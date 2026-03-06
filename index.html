@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>JPM | Bespoke Executive Wardrobe Portal</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --jpm-black: #000000;
+            --jpm-gold: #AD936E;
+            --jpm-cream: #F9F7F2;
+            --white: #ffffff;
+            --grey: #f4f4f4;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; scroll-behavior: smooth; }
+        body { background: var(--jpm-black); font-family: 'Inter', sans-serif; overflow-x: hidden; }
+
+        /* --- SYSTEM LOADER --- */
+        #loader-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--jpm-black); z-index: 10000;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+        }
+        .spinner {
+            width: 50px; height: 50px; border: 2px solid rgba(173, 147, 110, 0.1);
+            border-top: 2px solid var(--jpm-gold); border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        .load-status { color: var(--jpm-gold); font-size: 10px; letter-spacing: 5px; margin-top: 20px; text-transform: uppercase; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        /* --- STICKY HEADER --- */
+        header {
+            width: 100%; background: var(--white); border-bottom: 4px solid var(--jpm-gold);
+            padding: 15px 0; text-align: center; position: sticky; top: 0; z-index: 1000;
+        }
+        .main-logo { width: 400px; max-width: 85%; height: auto; }
+
+        /* --- CONTENT WRAPPER --- */
+        #app-content { display:none; opacity: 0; transition: opacity 1s ease; }
+        section { padding: 100px 10%; background: var(--jpm-cream); }
+        .white-section { background: var(--white); }
+
+        h1, h2 { font-family: 'Playfair Display', serif; color: var(--jpm-black); font-size: 42px; margin-bottom: 20px; }
+        .gold-label { color: var(--jpm-gold); font-size: 11px; letter-spacing: 4px; text-transform: uppercase; font-weight: 700; margin-bottom: 15px; display: block; }
+
+        /* --- 360° GALLERY FEATURING REFERENCE IMAGE --- */
+        .gallery-container { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; margin-top: 50px; }
+        .style-card {
+            background: var(--white); border: 1px solid #eee; overflow: hidden;
+            transition: transform 0.4s; cursor: pointer; position: relative;
+        }
+        .style-card:hover { transform: translateY(-10px); box-shadow: 0 20px 40px rgba(0,0,0,0.1); }
+        
+        .image-box { 
+            width: 100%; height: 550px; 
+            background-size: contain; 
+            background-repeat: no-repeat;
+            background-position: center; 
+            background-color: #fff; 
+            margin: 20px 0;
+        }
+        
+        .overlay-tag { position: absolute; top: 20px; left: 20px; background: var(--jpm-black); color: var(--jpm-gold); padding: 8px 15px; font-size: 10px; font-weight: 700; border: 1px solid var(--jpm-gold); }
+        .card-info { padding: 25px; border-top: 1px solid #eee; background: #fafafa; }
+
+        /* --- LOGISTICS BOX --- */
+        .logistics-box { max-width: 900px; margin: 40px auto; padding: 40px; background: var(--jpm-black); color: white; }
+        .dest-info { border-left: 3px solid var(--jpm-gold); padding-left: 20px; margin-bottom: 20px; }
+
+        /* --- BESPOKE FORM --- */
+        .form-box { max-width: 1000px; margin: 0 auto; padding: 60px; background: var(--white); border: 1px solid #eee; }
+        .form-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 25px; margin-top: 40px; }
+        .field { display: flex; flex-direction: column; }
+        label { font-size: 10px; font-weight: 800; text-transform: uppercase; color: #666; margin-bottom: 8px; }
+        input, select { padding: 15px; border: 1px solid #ddd; font-size: 14px; outline: none; background: #fafafa; }
+
+        /* --- MONOGRAMMING --- */
+        .monogram-section { margin-top: 40px; padding: 30px; border: 1px solid var(--jpm-gold); text-align: center; background: #fffdf9; }
+        .monogram-input { font-family: serif; font-size: 28px; text-align: center; width: 120px; border: none; border-bottom: 2px solid var(--jpm-black); text-transform: uppercase; letter-spacing: 5px; outline: none; background: transparent; }
+
+        .submit-btn {
+            background: var(--jpm-black); color: white; width: 100%; padding: 22px;
+            border: none; font-weight: 700; letter-spacing: 3px; text-transform: uppercase;
+            cursor: pointer; margin-top: 40px; transition: 0.3s; position: relative;
+        }
+        .submit-btn:hover { background: var(--jpm-gold); }
+        
+        .submit-btn.loading { color: transparent; pointer-events: none; }
+        .submit-btn.loading::after {
+            content: ""; position: absolute; left: 50%; top: 50%; width: 25px; height: 25px;
+            border: 2px solid white; border-top-color: var(--jpm-gold); border-radius: 50%;
+            margin: -12.5px 0 0 -12.5px; animation: spin 0.8s linear infinite;
+        }
+
+        footer { background: var(--jpm-black); color: #555; padding: 80px; text-align: center; font-size: 11px; letter-spacing: 2px; }
+    </style>
+</head>
+<body onload="initSystem()">
+
+<div id="loader-overlay">
+    <div class="spinner"></div>
+    <div class="load-status" id="load-text">Connecting to JPM Executive Services...</div>
+</div>
+
+<div id="app-content">
+    
+    <header>
+        <img src="https://media.licdn.com/dms/image/v2/D4E12AQFE3eejqLsKxQ/article-cover_image-shrink_720_1280/article-cover_image-shrink_720_1280/0/1691375687496?e=2147483647&v=beta&t=-NgNyQbjoHuo0XKeRUC1yrWUHqedW8d0HHIrpuljHcI" alt="JPM Logo" class="main-logo">
+    </header>
+
+    <section>
+        <span class="gold-label">Employee Resource</span>
+        <h1>Executive Wardrobe <br>& Tailoring Portal</h1>
+        <p style="max-width: 600px; color: #555; line-height: 1.7; margin-top: 20px;">
+            Your commencement allocation consists of an 8-piece bespoke set (2 Suits, 2 Trousers, 2 Skirts, 2 Shirts). All garments are constructed to firm-standard specifications using premium wool-silk blends.
+        </p>
+    </section>
+
+    <section class="white-section">
+        <span class="gold-label">Visual Reference</span>
+        <h2>The 8-Piece Bundle</h2>
+        <div class="gallery-container">
+            <div class="style-card">
+                <div class="overlay-tag">ONYX BLACK</div>
+                <div class="image-box" style="background-image: url('https://static.vecteezy.com/system/resources/thumbnails/069/726/273/small/black-business-suit-jacket-and-skirt-with-white-shirt-underneath-stylish-professional-attire-png.png');"></div>
+                <div class="card-info">
+                    <h3>The Onyx Set</h3>
+                    <p>Tailored Blazer, Pencil Skirt, Slim-fit Trouser, and White Shirt. Provided in 2 units each.</p>
+                </div>
+            </div>
+            <div class="style-card">
+                <div class="overlay-tag">MIDNIGHT NAVY</div>
+                <div class="image-box" style="background-image: url('https://static.vecteezy.com/system/resources/thumbnails/069/726/273/small/black-business-suit-jacket-and-skirt-with-white-shirt-underneath-stylish-professional-attire-png.png'); filter: hue-rotate(200deg) brightness(0.8);"></div>
+                <div class="card-info">
+                    <h3>The Midnight Set</h3>
+                    <p>Tailored Blazer, Pencil Skirt, Slim-fit Trouser, and White Shirt in JPM Midnight Navy.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <div class="logistics-box">
+            <span class="gold-label" style="color: white; opacity: 0.5;">Delivery Hub</span>
+            <div class="dest-info" style="margin-top: 20px;">
+                <strong style="color: var(--jpm-gold); font-size: 11px;">DESTINATION:</strong><br>
+                <span style="font-size: 18px;">Oshiwara, Andheri (West), Mumbai - 400053</span>
+            </div>
+            <p style="font-size: 13px; color: #777;">Secure home delivery scheduled for March 10, 2026.</p>
+        </div>
+    </section>
+
+    <section class="white-section">
+        <div class="form-box">
+            <span class="gold-label">Bespoke Specifications</span>
+            <h2>Measurement Submission</h2>
+            <form id="wardrobeForm">
+                <div class="form-grid">
+                    <div class="field"><label>Height (cm)</label><input type="number" required value="165"></div>
+                    <div class="field"><label>Shoulder (in)</label><input type="text" placeholder="00.0"></div>
+                    <div class="field"><label>Waist (in)</label><input type="text" placeholder="00.0"></div>
+                    <div class="field"><label>Sleeve (in)</label><input type="text" placeholder="00.0"></div>
+                    <div class="field">
+                        <label>Skirt Length</label>
+                        <select><option>Standard Knee-Length</option><option>Below Knee</option></select>
+                    </div>
+                    <div class="field"><label>Shoe Size (UK)</label><input type="number"></div>
+                </div>
+
+                <div class="monogram-section">
+                    <label>Internal Monogramming / Engraving</label>
+                    <p style="font-size: 11px; color: #888; margin-bottom: 15px;">Input up to 3 initials for blazer lining and shirt cuffs.</p>
+                    <input type="text" class="monogram-input" id="initials" maxlength="3" placeholder="S.A.">
+                </div>
+
+                <div style="margin-top: 30px; font-size: 12px; color: #666; line-height: 1.6;">
+                    <strong>Order Summary (8 Items):</strong><br>
+                    • 02 Blazers | • 02 Trousers | • 02 Skirts | • 02 Shirts
+                </div>
+
+                <button type="submit" class="submit-btn" id="submitBtn">Submit & Dispatch to Oshiwara</button>
+            </form>
+        </div>
+    </section>
+
+    <footer>© 2026 J.P. Morgan Chase & Co. | Executive Tailoring Hub</footer>
+</div>
+
+<script>
+    function initSystem() {
+        const text = document.getElementById('load-text');
+        setTimeout(() => { text.innerText = "Authenticating Personnel..."; }, 800);
+        setTimeout(() => {
+            document.getElementById('loader-overlay').style.opacity = '0';
+            setTimeout(() => {
+                document.getElementById('loader-overlay').style.display = 'none';
+                document.getElementById('app-content').style.display = 'block';
+                setTimeout(() => { document.getElementById('app-content').style.opacity = '1'; }, 100);
+            }, 800);
+        }, 2000);
+    }
+
+    document.getElementById('wardrobeForm').onsubmit = function(e) {
+        e.preventDefault();
+        const btn = document.getElementById('submitBtn');
+        const initials = document.getElementById('initials').value || "S.A.";
+        btn.classList.add('loading');
+        setTimeout(() => {
+            btn.classList.remove('loading');
+            btn.style.background = "#28a745";
+            btn.innerText = "Order Dispatched";
+            alert("Bespoke Order Confirmed.\n\nSet Monogram: " + initials + "\nDelivery Address: Oshiwara, Andheri\nDate: March 10, 2026");
+        }, 3000);
+    }
+</script>
+</body>
+</html>
